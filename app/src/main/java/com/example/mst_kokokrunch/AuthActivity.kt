@@ -7,8 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.example.mst_kokokrunch.data.api.SupabaseClient
 import com.example.mst_kokokrunch.databinding.ActivityAuthBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class AuthActivity : AppCompatActivity() {
 
@@ -17,7 +20,7 @@ class AuthActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. CEK AUTO-LOGIN: Jika user sudah login, langsung lempar ke BaseActivity
+        // 1. CEK AUTO-LOGIN
         val sessionPref = getSharedPreferences("user_session", Context.MODE_PRIVATE)
         if (sessionPref.getBoolean("is_logged_in", false)) {
             val userDataPref = getSharedPreferences("user_data", Context.MODE_PRIVATE)
@@ -41,7 +44,7 @@ class AuthActivity : AppCompatActivity() {
             insets
         }
 
-        // 2. Tombol Masuk
+        // 2. Tombol Masuk (Cek ke Supabase)
         binding.btnMasuk.setOnClickListener {
             val usernameInput = binding.etEmail.text.toString().trim()
             val passwordInput = binding.etPassword.text.toString().trim()
@@ -51,32 +54,47 @@ class AuthActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Ambil data hasil registrasi dari SharedPreferences
-            val sharedPref = getSharedPreferences("user_data", Context.MODE_PRIVATE)
-            val savedUsername = sharedPref.getString("username", "") ?: ""
-            val savedEmail = sharedPref.getString("email", "") ?: ""
-            val savedPassword = sharedPref.getString("password", "") ?: ""
+            binding.btnMasuk.isEnabled = false
+            lifecycleScope.launch {
+                try {
+                    val users = SupabaseClient.apiService.getUsers()
+                    val matchedUser = users.find {
+                        (it.email.equals(usernameInput, ignoreCase = true) ||
+                                it.username.equals(usernameInput, ignoreCase = true)) &&
+                                it.password == passwordInput
+                    }
 
-            // Kondisi Login: (username == password) ATAU (cocok dengan username/email & password terdaftar)
-            val isRuleUsernameEqualsPassword = (usernameInput == passwordInput)
-            val isMatchingSavedData = (savedPassword.isNotEmpty() && passwordInput == savedPassword) &&
-                    (usernameInput == savedUsername || usernameInput == savedEmail)
+                    val isRuleUsernameEqualsPassword = (usernameInput == passwordInput)
 
-            if (isRuleUsernameEqualsPassword || isMatchingSavedData) {
-                // Simpan status session login
-                sessionPref.edit().apply {
-                    putBoolean("is_logged_in", true)
-                    putString("logged_in_user", usernameInput)
-                    apply()
+                    if (matchedUser != null || isRuleUsernameEqualsPassword) {
+                        val finalEmail = matchedUser?.email ?: usernameInput
+                        val finalUsername = matchedUser?.username ?: usernameInput
+
+                        getSharedPreferences("user_data", Context.MODE_PRIVATE).edit().apply {
+                            putString("email", finalEmail)
+                            putString("username", finalUsername)
+                            apply()
+                        }
+
+                        sessionPref.edit().apply {
+                            putBoolean("is_logged_in", true)
+                            putString("logged_in_user", finalEmail)
+                            apply()
+                        }
+
+                        val intent = Intent(this@AuthActivity, BaseActivity::class.java).apply {
+                            putExtra("EXTRA_EMAIL", finalEmail)
+                        }
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        showErrorDialog("Login Gagal! Username/Email atau Password tidak ditemukan di database.")
+                    }
+                } catch (e: Exception) {
+                    showErrorDialog("Gagal terhubung ke Supabase: ${e.message}")
+                } finally {
+                    binding.btnMasuk.isEnabled = true
                 }
-
-                val intent = Intent(this, BaseActivity::class.java).apply {
-                    putExtra("EXTRA_EMAIL", usernameInput)
-                }
-                startActivity(intent)
-                finish()
-            } else {
-                showErrorDialog("Login Gagal! Username/Email dan Password tidak cocok.")
             }
         }
 
@@ -89,7 +107,6 @@ class AuthActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Otomatis isi kolom email/username jika user baru saja selesai registrasi di InputGmailActivity
         val sharedPref = getSharedPreferences("user_data", Context.MODE_PRIVATE)
         val registeredEmail = sharedPref.getString("email", "") ?: ""
         val registeredUsername = sharedPref.getString("username", "") ?: ""

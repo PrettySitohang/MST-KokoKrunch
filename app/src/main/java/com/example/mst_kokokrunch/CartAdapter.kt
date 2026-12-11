@@ -3,13 +3,15 @@ package com.example.mst_kokokrunch
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.example.mst_kokokrunch.data.model.CartModel
 import com.example.mst_kokokrunch.databinding.ItemCartBinding
 import java.text.NumberFormat
 import java.util.Locale
 
 class CartAdapter(
-    private var cartItems: MutableList<CartItem>,
-    private val onItemQuantityChanged: () -> Unit
+    private var cartItems: MutableList<CartModel>,
+    private val onQuantityChange: (item: CartModel, newQty: Int) -> Unit,
+    private val onDeleteItem: (item: CartModel) -> Unit
 ) : RecyclerView.Adapter<CartAdapter.CartViewHolder>() {
 
     inner class CartViewHolder(val binding: ItemCartBinding) : RecyclerView.ViewHolder(binding.root)
@@ -24,46 +26,32 @@ class CartAdapter(
         val binding = holder.binding
 
         binding.tvTitleItem.text = item.name
-
-        val localeID = Locale("in", "ID")
-        val formatRupiah = NumberFormat.getCurrencyInstance(localeID)
+        val formatRupiah = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
         binding.tvPriceItem.text = formatRupiah.format(item.price)
         binding.tvQtyItem.text = item.quantity.toString()
 
-        if (item.imageRes != 0) {
-            binding.imgProduct.setImageResource(item.imageRes)
+        if (item.image_res != 0) {
+            binding.imgProduct.setImageResource(item.image_res)
         }
 
-        // Tombol Tambah (+)
         binding.btnPlus.setOnClickListener {
-            item.quantity += 1
-            binding.tvQtyItem.text = item.quantity.toString()
-            onItemQuantityChanged()
+            onQuantityChange(item, item.quantity + 1)
         }
 
-        // Tombol Kurang (-)
         binding.btnMinus.setOnClickListener {
             if (item.quantity > 1) {
-                item.quantity -= 1
-                binding.tvQtyItem.text = item.quantity.toString()
+                onQuantityChange(item, item.quantity - 1)
             } else {
-                // Hapus item dari list jika qty = 0
-                val pos = holder.adapterPosition
-                if (pos != RecyclerView.NO_POSITION) {
-                    cartItems.removeAt(pos)
-                    notifyItemRemoved(pos)
-                }
+                onDeleteItem(item)
             }
-            onItemQuantityChanged()
         }
     }
 
     override fun getItemCount(): Int = cartItems.size
 
-    fun updateData(newList: List<CartItem>) {
-        val copy = newList.toList()
+    fun updateData(newList: List<CartModel>) {
         cartItems.clear()
-        cartItems.addAll(copy)
+        cartItems.addAll(newList)
         notifyDataSetChanged()
     }
 }

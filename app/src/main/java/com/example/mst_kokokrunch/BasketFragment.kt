@@ -6,9 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.mst_kokokrunch.data.api.SupabaseClient
+import com.example.mst_kokokrunch.data.model.CartModel
 import com.example.mst_kokokrunch.databinding.FragmentBasketBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -17,8 +21,7 @@ class BasketFragment : Fragment() {
     private var _binding: FragmentBasketBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var cartManager: CartManager
-    private var cartList = mutableListOf<CartItem>()
+    private var cartList = mutableListOf<CartModel>()
     private lateinit var adapter: CartAdapter
 
     override fun onCreateView(
@@ -32,19 +35,15 @@ class BasketFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        cartManager = CartManager(requireContext())
-
-        // Inisialisasi RecyclerView
-        adapter = CartAdapter(cartList) {
-            cartManager.saveCartItems(cartList)
-            updateTotalPrice()
-            checkEmptyState()
-        }
+        adapter = CartAdapter(
+            cartItems = cartList,
+            onQuantityChange = { item, newQty -> updateItemQuantity(item, newQty) },
+            onDeleteItem = { item -> deleteCartItem(item) }
+        )
 
         binding.rvCartItems.layoutManager = LinearLayoutManager(requireContext())
         binding.rvCartItems.adapter = adapter
 
-        // Tombol Checkout
         binding.btnCheckout.setOnClickListener {
             if (cartList.isEmpty()) {
                 Toast.makeText(requireContext(), "Keranjang kamu masih kosong!", Toast.LENGTH_SHORT).show()
@@ -56,19 +55,49 @@ class BasketFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        loadCartData()
+        loadCartFromSupabase()
     }
 
-    private fun loadCartData() {
-        cartList.clear()
-        cartList.addAll(cartManager.getCartItems())
-        adapter.updateData(cartList)
-
-        updateTotalPrice()
-        checkEmptyState()
+    private fun loadCartFromSupabase() {
+        lifecycleScope.launch {
+            try {
+                val items = SupabaseClient.apiService.getCartItems()
+                adapter.updateData(items)
+                updateUIState()
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Gagal memuat keranjang: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
-    private fun checkEmptyState() {
+    private fun updateItemQuantity(item: CartModel, newQty: Int) {
+        val itemId = item.id ?: return
+        lifecycleScope.launch {
+            try {
+                SupabaseClient.apiService.updateCartQuantity(
+                    idFilter = "eq.$itemId",
+                    body = mapOf("quantity" to newQty)
+                )
+                loadCartFromSupabase()
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Gagal update jumlah", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun deleteCartItem(item: CartModel) {
+        val itemId = item.id ?: return
+        lifecycleScope.launch {
+            try {
+                SupabaseClient.apiService.deleteCartItem(idFilter = "eq.$itemId")
+                loadCartFromSupabase()
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Gagal menghapus item", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun updateUIState() {
         if (cartList.isEmpty()) {
             binding.tvEmptyCart.visibility = View.VISIBLE
             binding.rvCartItems.visibility = View.GONE
@@ -76,30 +105,30 @@ class BasketFragment : Fragment() {
             binding.tvEmptyCart.visibility = View.GONE
             binding.rvCartItems.visibility = View.VISIBLE
         }
-    }
 
-    private fun updateTotalPrice() {
         val total = cartList.sumOf { it.price * it.quantity }
-        val localeID = Locale("in", "ID")
-        val formatRupiah = NumberFormat.getCurrencyInstance(localeID)
-
+        val formatRupiah = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
         binding.tvTotalPrice.text = formatRupiah.format(total)
         binding.btnCheckout.text = "Checkout (${cartList.sumOf { it.quantity }})"
     }
 
     private fun showCheckoutDialog() {
         val total = cartList.sumOf { it.price * it.quantity }
-        val localeID = Locale("in", "ID")
-        val totalFormatted = NumberFormat.getCurrencyInstance(localeID).format(total)
+        val totalFormatted = NumberFormat.getCurrencyInstance(Locale("in", "ID")).format(total)
 
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Konfirmasi Checkout")
             .setMessage("Total pembayaran kamu adalah $totalFormatted. Lanjutkan transaksi?")
             .setPositiveButton("Bayar Sekarang") { dialog, _ ->
-                cartManager.clearCart()
-                loadCartData()
-
-                Toast.makeText(requireContext(), "Transaksi Berhasil! Pesanan sedang diproses.", Toast.LENGTH_LONG).show()
+                lifecycleScope.launch {
+                    try {
+                        SupabaseClient.apiService.clearAllCart()
+                        loadCartFromSupabase()
+                        Toast.makeText(requireContext(), "Transaksi Berhasil!", Toast.LENGTH_LONG).show()
+                    } catch (e: Exception) {
+                        Toast.makeText(requireContext(), "Gagal checkout: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
                 dialog.dismiss()
             }
             .setNegativeButton("Batal", null)

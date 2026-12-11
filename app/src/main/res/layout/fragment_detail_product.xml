@@ -255,26 +255,62 @@
                     android:textSize="13sp" />
 
                 <TextView
-                    android:id="@+id/tvHeaderLorem"
+                    android:id="@+id/tvHeaderUlasan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="28dp"
                     android:fontFamily="@font/tenorsans_egular"
-                    android:text="L O R E M"
+                    android:text="U L A S A N   P R O D U K"
                     android:textColor="#333333"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.1" />
 
-                <TextView
-                    android:id="@+id/tvContentLorem"
+                <!-- Form Tambah Ulasan (Create) -->
+                <EditText
+                    android:id="@+id/etReviewerName"
                     android:layout_width="match_parent"
-                    android:fontFamily="@font/tenorsans_egular"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_pill_outline"
+                    android:hint="Nama Anda"
+                    android:paddingHorizontal="16dp"
+                    android:textSize="13sp"
+                    android:textColor="#222222" />
+
+                <EditText
+                    android:id="@+id/etReviewComment"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="72dp"
                     android:layout_marginTop="8dp"
-                    android:text="Lorenm ipsum"
-                    android:textColor="#666666"
-                    android:textSize="13sp" />
+                    android:background="@drawable/bg_pill_outline"
+                    android:gravity="top|start"
+                    android:hint="Tulis ulasan mengenai kualitas bibit ini..."
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="10dp"
+                    android:textSize="13sp"
+                    android:textColor="#222222" />
+
+                <Button
+                    android:id="@+id/btnSubmitReview"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="#224A22"
+                    android:text="Kirim Ulasan"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Daftar Ulasan (Read, Update, Delete) -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvReviews"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:nestedScrollingEnabled="false" />
 
             </LinearLayout>
 

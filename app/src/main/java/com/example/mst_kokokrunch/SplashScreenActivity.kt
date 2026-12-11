@@ -26,6 +26,8 @@ class SplashScreenActivity : AppCompatActivity() {
         lifecycleScope.launch {
             delay(2000)
 
+            getSharedPreferences("app_prefs", MODE_PRIVATE).edit().remove("onboarding_done").apply()
+
             val onboardingDone = getSharedPreferences("app_prefs", MODE_PRIVATE)
                 .getBoolean("onboarding_done", false)
             val isLoggedIn = getSharedPreferences("user_session", MODE_PRIVATE)

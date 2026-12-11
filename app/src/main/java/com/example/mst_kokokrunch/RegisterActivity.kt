@@ -5,8 +5,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.mst_kokokrunch.data.api.SupabaseClient
+import com.example.mst_kokokrunch.data.model.UserModel
 import com.example.mst_kokokrunch.databinding.ActivityRegisterBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -20,9 +24,8 @@ class RegisterActivity : AppCompatActivity() {
         // 1. Ambil email yang dikirim dari InputGmailActivity
         val gmailFromInput = intent.getStringExtra("EXTRA_GMAIL") ?: ""
 
-        // Tampilkan/kunci email jika ada kolom email di layout registrasi
         binding.etRegEmail.setText(gmailFromInput)
-        binding.etRegEmail.isEnabled = false // Email diset read-only karena sudah divalidasi
+        binding.etRegEmail.isEnabled = false
 
         // 2. Tombol Selesaikan Registrasi
         binding.btnSubmitRegister.setOnClickListener {
@@ -34,23 +37,50 @@ class RegisterActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // 3. Simpan data registrasi ke SharedPreferences "user_data"
-            val sharedPref = getSharedPreferences("user_data", Context.MODE_PRIVATE)
-            sharedPref.edit().apply {
-                putString("email", gmailFromInput)
-                putString("username", username)
-                putString("password", password)
-                apply()
+            registerUserToSupabase(username, gmailFromInput, password)
+        }
+    }
+
+    private fun registerUserToSupabase(username: String, email: String, password: String) {
+        binding.btnSubmitRegister.isEnabled = false
+
+        lifecycleScope.launch {
+            try {
+                val newUser = UserModel(
+                    username = username,
+                    email = email,
+                    password = password
+                )
+                val response = SupabaseClient.apiService.registerUser(newUser)
+
+                if (response.isSuccessful) {
+                    // Simpan juga ke SharedPreferences lokal untuk auto-fill di AuthActivity
+                    getSharedPreferences("user_data", Context.MODE_PRIVATE).edit().apply {
+                        putString("email", email)
+                        putString("username", username)
+                        putString("password", password)
+                        apply()
+                    }
+
+                    Toast.makeText(
+                        this@RegisterActivity,
+                        "Registrasi berhasil! Data tersimpan di Supabase.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    // Kembali ke AuthActivity (Halaman Login)
+                    val intent = Intent(this@RegisterActivity, AuthActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                    finish()
+                } else {
+                    showError("Gagal register (${response.code()}): ${response.errorBody()?.string()}")
+                }
+            } catch (e: Exception) {
+                showError("Error koneksi: ${e.message}")
+            } finally {
+                binding.btnSubmitRegister.isEnabled = true
             }
-
-            Toast.makeText(this, "Registrasi berhasil! Silakan login.", Toast.LENGTH_SHORT).show()
-
-            // 4. Kembali ke AuthActivity (Halaman Login)
-            val intent = Intent(this, AuthActivity::class.java)
-            // Clear stack agar user tidak bisa tekan back kembali ke form registrasi
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-            startActivity(intent)
-            finish()
         }
     }
 
