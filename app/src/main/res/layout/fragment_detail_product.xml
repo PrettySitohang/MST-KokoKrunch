@@ -292,6 +292,27 @@
                     android:textSize="13sp"
                     android:textColor="#222222" />
 
+                <ImageView
+                    android:id="@+id/ivCapturedImage"
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="12dp"
+                    android:background="#F0F0F0"
+                    android:contentDescription="Foto kondisi bibit"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCapturePhoto"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Ambil Foto Kondisi Bibit"
+                    android:textColor="#224B24"
+                    app:strokeColor="#224B24" />
+
                 <Button
                     android:id="@+id/btnSubmitReview"
                     android:layout_width="match_parent"

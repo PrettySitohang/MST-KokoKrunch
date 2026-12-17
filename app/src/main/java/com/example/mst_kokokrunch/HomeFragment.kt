@@ -16,11 +16,30 @@ import androidx.fragment.app.Fragment
 import com.example.mst_kokokrunch.databinding.FragmentHomeBinding
 import java.io.File
 import java.io.FileOutputStream
+import android.app.Activity
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+
+    private val scanQrLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val qrText = result.data?.getStringExtra(ScanQrActivity.EXTRA_QR_RESULT)
+                ?: return@registerForActivityResult
+            context?.let { ctx ->
+                MaterialAlertDialogBuilder(ctx)
+                    .setTitle("Informasi QR Code")
+                    .setMessage(qrText)
+                    .setPositiveButton("OK", null)
+                    .show()
+            }
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -47,6 +66,11 @@ class HomeFragment : Fragment() {
         }
         binding.btnBack.setOnClickListener {
             requireActivity().finish()
+        }
+
+        binding.btnScanQr.setOnClickListener {
+            val intent = Intent(requireContext(), ScanQrActivity::class.java)
+            scanQrLauncher.launch(intent)
         }
     }
 

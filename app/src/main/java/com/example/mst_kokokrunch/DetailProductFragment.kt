@@ -1,11 +1,22 @@
 package com.example.mst_kokokrunch
 
+import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.ContentValues
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -23,6 +34,42 @@ class DetailProductFragment : Fragment() {
 
     private val reviewList = mutableListOf<ReviewModel>()
     private lateinit var reviewAdapter: ReviewAdapter
+
+    private var currentPhotoUri: Uri? = null
+
+    private val cameraLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            currentPhotoUri?.let { uri ->
+                _binding?.let { safeBinding ->
+                    safeBinding.ivCapturedImage.visibility = View.VISIBLE
+                    safeBinding.ivCapturedImage.setImageURI(uri)
+                }
+                context?.let { ctx ->
+                    @Suppress("DEPRECATION")
+                    ctx.sendBroadcast(Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, uri))
+                    Toast.makeText(
+                        ctx,
+                        "Foto tersimpan di Galeri (Pictures/BerkahPalma)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            openCamera()
+        } else {
+            context?.let { ctx ->
+                Toast.makeText(ctx, "Izin kamera diperlukan", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     companion object {
         private const val ARG_PRODUCT_ID = "PRODUCT_ID"
@@ -62,7 +109,8 @@ class DetailProductFragment : Fragment() {
             binding.tvProductName.text = selectedProduct.name
             binding.tvProductPrice.text = formatRupiah.format(selectedProduct.price)
             binding.tvProductTag.text = selectedProduct.age
-            binding.tvContentDeskripsi.text = "Bibit kelapa sawit unggul varietas ${selectedProduct.name} siap tanam (umur ${selectedProduct.age})."
+            binding.tvContentDeskripsi.text =
+                "Bibit kelapa sawit unggul varietas ${selectedProduct.name} siap tanam (umur ${selectedProduct.age})."
             binding.imgDetailProduct.setImageResource(selectedProduct.imageRes)
         }
 
@@ -80,7 +128,16 @@ class DetailProductFragment : Fragment() {
             addItemToSupabaseCart()
         }
 
-        // 3. Listener Kirim Ulasan (Create di tabel reviews)
+        // 3. Listener Ambil Foto Kamera (Camera Capture)
+        binding.btnCapturePhoto.setOnClickListener {
+            if (hasCameraPermission()) {
+                openCamera()
+            } else {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
+
+        // 4. Listener Kirim Ulasan (Create di tabel reviews)
         binding.btnSubmitReview.setOnClickListener {
             val reviewer = binding.etReviewerName.text.toString().trim()
             val comment = binding.etReviewComment.text.toString().trim()
@@ -93,6 +150,53 @@ class DetailProductFragment : Fragment() {
 
         // Muat daftar ulasan dari Supabase saat halaman dibuka
         loadReviewsFromSupabase()
+    }
+
+    // ================= OPERASI KAMERA (CAPTURE FOTO) =================
+    private fun hasCameraPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            requireContext(),
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun openCamera() {
+        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+        val photoUri = createGalleryPhotoUri()
+        if (photoUri == null) {
+            Toast.makeText(
+                requireContext(),
+                "Gagal menyiapkan file penyimpanan foto",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        currentPhotoUri = photoUri
+        intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+        try {
+            cameraLauncher.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(
+                requireContext(),
+                "Aplikasi kamera tidak ditemukan",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun createGalleryPhotoUri(): Uri? {
+        val folderName = "BerkahPalma"
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "IMG_${System.currentTimeMillis()}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/$folderName")
+            }
+        }
+        return requireContext().contentResolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            values
+        )
     }
 
     // ================= OPERASI CART (TABEL CART) =================
@@ -119,7 +223,7 @@ class DetailProductFragment : Fragment() {
                         name = productName,
                         price = productPrice,
                         quantity = 1,
-                        image_res = R.drawable.bibit
+                        image_res = productImage
                     )
                     SupabaseClient.apiService.addToCart(newItem)
                 }

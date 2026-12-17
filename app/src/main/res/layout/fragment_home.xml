@@ -58,10 +58,12 @@
                     android:id="@+id/layoutTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="4dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
+                    app:layout_constrainedWidth="true"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/btnMenu"
+                    app:layout_constraintEnd_toStartOf="@id/btnScanQr"
                     app:layout_constraintStart_toEndOf="@id/btnBack"
                     app:layout_constraintTop_toTopOf="parent">
 
@@ -77,11 +79,26 @@
                         android:id="@+id/tvAppTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="BERKAH PALMA"
                         android:textColor="@android:color/white"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnScanQr"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Scan QR Code"
+                    android:src="@drawable/ic_qr_scan"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/btnMenu"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="#D4AF37" />
 
                 <ImageButton
                     android:id="@+id/btnMenu"
@@ -179,6 +196,7 @@
                         android:textStyle="bold" />
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
+
 
             <TextView
                 android:layout_width="wrap_content"
