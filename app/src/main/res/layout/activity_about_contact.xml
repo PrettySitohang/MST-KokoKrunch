@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="32dp">
+
+        <!-- JUDUL HALAMAN (seragam dengan halaman Katalog & Sertifikasi) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:fontFamily="@font/tenorsans_egular"
+            android:letterSpacing="0.2"
+            android:text="TENTANG KAMI"
+            android:textColor="@color/Primary"
+            android:textSize="20sp" />
+
+        <!-- Garis dekorasi belah ketupat -->
+        <LinearLayout
+            android:layout_width="150dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="#80294D29" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="6dp"
+                android:includeFontPadding="false"
+                android:text="◇"
+                android:textColor="#80294D29"
+                android:textSize="11sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="#80294D29" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="110dp"
+            android:layout_height="110dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="55dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:id="@+id/imgCompanyLogo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Logo Berkah Palma"
+                android:scaleType="centerCrop"
+                android:src="@drawable/logobpn" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:fontFamily="@font/tenorsans_egular"
+            android:letterSpacing="0.18"
+            android:text="BERKAH PALMA"
+            android:textColor="@color/Primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/tenorsans_egular"
+            android:gravity="center"
+            android:text="Distributor Bibit Kelapa Sawit Unggul &amp; Bersertifikat"
+            android:textColor="#5C665A"
+            android:textSize="13sp" />
+
+        <!-- KARTU PROFIL SINGKAT -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="#F7F9F6"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#E2E8E0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:letterSpacing="0.14"
+                    android:text="PROFIL PERUSAHAAN"
+                    android:textColor="@color/Primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:lineSpacingExtra="5dp"
+                    android:text="Berkah Palma adalah penyedia dan distributor bibit kelapa sawit unggul yang berfokus pada kualitas benih, seleksi mutu ketat, serta pelayanan pengiriman terpercaya bagi petani dan perkebunan."
+                    android:textColor="#3A4239"
+                    android:textSize="13sp" />
+
+                <!-- 3 Kategori Layanan -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="#E8EFE6"
+                        android:fontFamily="@font/tenorsans_egular"
+                        android:gravity="center"
+                        android:paddingVertical="8dp"
+                        android:text="Kecambah"
+                        android:textColor="@color/Primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="#E8EFE6"
+                        android:fontFamily="@font/tenorsans_egular"
+                        android:gravity="center"
+                        android:paddingVertical="8dp"
+                        android:text="Pre-Nursery"
+                        android:textColor="@color/Primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="#E8EFE6"
+                        android:fontFamily="@font/tenorsans_egular"
+                        android:gravity="center"
+                        android:paddingVertical="8dp"
+                        android:text="Siap Tanam"
+                        android:textColor="@color/Primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- KARTU INFORMASI & KONTAK -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#E2E8E0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:letterSpacing="0.14"
+                    android:text="INFORMASI &amp; KONTAK"
+                    android:textColor="@color/Primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <!-- Baris Lokasi -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:text="Lokasi"
+                    android:textColor="#7A8478"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:text="Riau, Indonesia"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="#ECEFEB" />
+
+                <!-- Baris Jam Operasional -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:text="Jam Operasional"
+                    android:textColor="#7A8478"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:text="Senin – Sabtu, 08.00 – 17.00 WIB"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="#ECEFEB" />
+
+                <!-- Baris WhatsApp -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:text="WhatsApp Resmi"
+                    android:textColor="#7A8478"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvWaNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:text="+62 812-6189-1871"
+                    android:textColor="@color/Primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="#ECEFEB" />
+
+                <!-- Baris Layanan -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:text="Layanan Pemesanan"
+                    android:textColor="#7A8478"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/tenorsans_egular"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Melayani pemesanan skala kecil &amp; besar untuk kecambah, pre-nursery, dan bibit siap tanam."
+                    android:textColor="#222222"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- TOMBOL AKSI (gaya kapsul datar sesuai acuan) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenWa"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="24dp"
+            android:fontFamily="@font/tenorsans_egular"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0.02"
+            android:text="Hubungi via WhatsApp"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#81927F"
+            app:cornerRadius="26dp"
+            app:rippleColor="#40FFFFFF"
+            app:strokeColor="#2E5B2E"
+            app:strokeWidth="1.5dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenWeb"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/tenorsans_egular"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0.02"
+            android:text="Kunjungi Website Resmi"
+            android:textAllCaps="false"
+            android:textColor="@color/Primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#EFEBA0"
+            app:cornerRadius="26dp"
+            app:rippleColor="#332E5B2E"
+            app:strokeColor="#FFD000"
+            app:strokeWidth="1.5dp" />
+
+        <!-- FOOTER -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="22dp"
+            android:fontFamily="@font/tenorsans_egular"
+            android:text="© 2026 Berkah Palma • Riau, Indonesia"
+            android:textColor="#8E968C"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+</ScrollView>

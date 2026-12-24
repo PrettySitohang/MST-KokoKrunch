@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#2F562F"
+    android:orientation="vertical">
+
+    <!-- HEADER JUDUL (seragam dengan halaman Katalog & Pencarian) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/Primary"
+        android:orientation="vertical"
+        android:paddingVertical="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:fontFamily="@font/tenorsans_egular"
+            android:letterSpacing="0.2"
+            android:text="SERTIFIKASI"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+
+        <!-- Garis dekorasi belah ketupat -->
+        <LinearLayout
+            android:layout_width="160dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="#B3FFFFFF" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="◇"
+                android:textColor="#B3FFFFFF"
+                android:textSize="11sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="#B3FFFFFF" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- DAFTAR GALERI SERTIFIKASI -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCertificates"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="24dp"
+        android:scrollbars="none" />
+</LinearLayout>

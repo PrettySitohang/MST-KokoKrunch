@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#254822"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <!-- Judul KATALOG -->
+    <TextView
+        android:id="@+id/tvCatalogTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fontFamily="@font/tenorsans_egular"
+        android:letterSpacing="0.25"
+        android:text="KATALOG"
+        android:textColor="#FFFFFF"
+        android:textSize="22sp" />
+
+    <!-- Garis dekorasi dengan belah ketupat di tengah (tanpa file drawable baru) -->
+    <LinearLayout
+        android:layout_width="170dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"
+            android:background="#B8C7A8" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="4dp"
+            android:includeFontPadding="false"
+            android:text="◇"
+            android:textColor="#B8C7A8"
+            android:textSize="11sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"
+            android:background="#B8C7A8" />
+    </LinearLayout>
+
+    <!-- Baris Filter Umur Bibit (memakai drawable yang sudah ada) -->
+    <HorizontalScrollView
+        android:id="@+id/scrollFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="14dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnFilterAll"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_filter_active"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="86dp"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="10dp"
+                android:text="Semua"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnFilter35"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_filter_inactive"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="10dp"
+                android:text="3-5 bulan"
+                android:textColor="#1F3B1F"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnFilter69"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_filter_inactive"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="10dp"
+                android:text="6-9 bulan"
+                android:textColor="#1F3B1F"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnFilterOver9"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_filter_inactive"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="10dp"
+                android:text="&gt;9 bulan"
+                android:textColor="#1F3B1F"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Loading & Error -->
+    <ProgressBar
+        android:id="@+id/pbCatalog"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="24dp"
+        android:indeterminateTint="#FFFFFF"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvCatalogError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="16dp"
+        android:background="@color/white"
+        android:gravity="center"
+        android:padding="12dp"
+        android:textColor="#B00020"
+        android:visibility="gone" />
+
+    <!-- Grid Katalog 2 Kolom -->
+    <GridView
+        android:id="@+id/gvProducts"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="20dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:horizontalSpacing="14dp"
+        android:numColumns="2"
+        android:paddingHorizontal="14dp"
+        android:paddingBottom="12dp"
+        android:scrollbars="none"
+        android:stretchMode="columnWidth"
+        android:verticalSpacing="20dp" />
+
+    <!-- Tombol Kunjungi Web -->
+    <TextView
+        android:id="@+id/btnKunjungiWeb"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="@font/tenorsans_egular"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:text="Kunjungi Web →"
+        android:textColor="#E4EAE0"
+        android:textSize="16sp" />
+
+</LinearLayout>

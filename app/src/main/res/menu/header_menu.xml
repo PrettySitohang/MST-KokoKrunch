@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_search"
+        android:title="Cari Bibit" />
+
+    <item
+        android:id="@+id/menu_wishlist"
+        android:title="Produk Favorit" />
+
+    <item
+        android:id="@+id/menu_orders"
+        android:title="Riwayat Pesanan" />
+
+    <item
+        android:id="@+id/menu_varietas"
+        android:title="Info Varietas" />
+
+    <item
+        android:id="@+id/menu_scan"
+        android:title="Scan QR" />
+
+    <item
+        android:id="@+id/menu_faq"
+        android:title="FAQ / Bantuan" />
+    <item
+        android:id="@+id/menu_certificate"
+        android:title="Sertifikasi" />
+
+    <item
+        android:id="@+id/menu_about"
+        android:title="Tentang &amp; Kontak" />
+</menu>
