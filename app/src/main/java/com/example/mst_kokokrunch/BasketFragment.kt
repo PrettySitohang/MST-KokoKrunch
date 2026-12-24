@@ -1,5 +1,6 @@
 package com.example.mst_kokokrunch
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,7 +12,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mst_kokokrunch.data.api.SupabaseClient
 import com.example.mst_kokokrunch.data.model.CartModel
 import com.example.mst_kokokrunch.databinding.FragmentBasketBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
@@ -48,7 +48,14 @@ class BasketFragment : Fragment() {
             if (cartList.isEmpty()) {
                 Toast.makeText(requireContext(), "Keranjang kamu masih kosong!", Toast.LENGTH_SHORT).show()
             } else {
-                showCheckoutDialog()
+                val total = cartList.sumOf { it.price * it.quantity }
+                val totalQty = cartList.sumOf { it.quantity }
+
+                val intent = Intent(requireContext(), CheckoutActivity::class.java).apply {
+                    putExtra("TOTAL_PRICE", total)
+                    putExtra("TOTAL_QTY", totalQty)
+                }
+                startActivity(intent)
             }
         }
     }
@@ -110,29 +117,6 @@ class BasketFragment : Fragment() {
         val formatRupiah = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
         binding.tvTotalPrice.text = formatRupiah.format(total)
         binding.btnCheckout.text = "Checkout (${cartList.sumOf { it.quantity }})"
-    }
-
-    private fun showCheckoutDialog() {
-        val total = cartList.sumOf { it.price * it.quantity }
-        val totalFormatted = NumberFormat.getCurrencyInstance(Locale("in", "ID")).format(total)
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Konfirmasi Checkout")
-            .setMessage("Total pembayaran kamu adalah $totalFormatted. Lanjutkan transaksi?")
-            .setPositiveButton("Bayar Sekarang") { dialog, _ ->
-                lifecycleScope.launch {
-                    try {
-                        SupabaseClient.apiService.clearAllCart()
-                        loadCartFromSupabase()
-                        Toast.makeText(requireContext(), "Transaksi Berhasil!", Toast.LENGTH_LONG).show()
-                    } catch (e: Exception) {
-                        Toast.makeText(requireContext(), "Gagal checkout: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                dialog.dismiss()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
     }
 
     override fun onDestroyView() {

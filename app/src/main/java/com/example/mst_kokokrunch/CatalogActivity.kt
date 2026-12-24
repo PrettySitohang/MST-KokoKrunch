@@ -39,10 +39,7 @@ class CatalogActivity : AppCompatActivity() {
         }
 
 
-        // Tombol Kembali
-        binding.btnBack.setOnClickListener {
-            finish()
-        }
+
     }
     private fun openDetailProduct(productId: String) {
         supportFragmentManager.beginTransaction()

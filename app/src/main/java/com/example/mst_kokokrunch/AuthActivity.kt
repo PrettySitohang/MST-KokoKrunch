@@ -70,9 +70,21 @@ class AuthActivity : AppCompatActivity() {
                         val finalEmail = matchedUser?.email ?: usernameInput
                         val finalUsername = matchedUser?.username ?: usernameInput
 
-                        getSharedPreferences("user_data", Context.MODE_PRIVATE).edit().apply {
+                        val userDataPref = getSharedPreferences("user_data", Context.MODE_PRIVATE)
+                        val previousEmail = userDataPref.getString("email", null)
+                        val isSameAccount = previousEmail.equals(finalEmail, ignoreCase = true)
+
+                        userDataPref.edit().apply {
                             putString("email", finalEmail)
                             putString("username", finalUsername)
+                            if (!isSameAccount || userDataPref.getString("user_name", "").isNullOrBlank()) {
+                                putString("user_name", finalUsername)
+                            }
+                            if (!isSameAccount) {
+                                remove("phone")
+                                remove("address")
+                                remove("avatar_index")
+                            }
                             apply()
                         }
 
@@ -111,8 +123,9 @@ class AuthActivity : AppCompatActivity() {
         val registeredEmail = sharedPref.getString("email", "") ?: ""
         val registeredUsername = sharedPref.getString("username", "") ?: ""
 
-        if (registeredEmail.isNotEmpty() && binding.etEmail.text.toString().isEmpty()) {
-            binding.etEmail.setText(registeredEmail.ifEmpty { registeredUsername })
+        val prefill = registeredEmail.ifEmpty { registeredUsername }
+        if (prefill.isNotEmpty() && binding.etEmail.text.toString().isEmpty()) {
+            binding.etEmail.setText(prefill)
         }
     }
 

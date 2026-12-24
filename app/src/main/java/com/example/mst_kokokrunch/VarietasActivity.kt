@@ -1,17 +1,22 @@
 package com.example.mst_kokokrunch
 
 import android.os.Bundle
-import android.widget.SimpleAdapter
+import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.mst_kokokrunch.data.api.SupabaseClient
 import com.example.mst_kokokrunch.databinding.ActivityVarietasBinding
+import kotlinx.coroutines.launch
 
 class VarietasActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityVarietasBinding
+    private lateinit var varietasAdapter: VarietasAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,29 +32,31 @@ class VarietasActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
 
-        val data = listOf<Map<String, Any>>(
-            mapOf("nama" to "PPKS 540", "umur" to "7 bulan", "keterangan" to "Varietas DxP unggul", "gambar" to R.drawable.bibit),
-            mapOf("nama" to "DxP PPKS 540", "umur" to "7 bulan", "keterangan" to "Varietas DxP unggul", "gambar" to R.drawable.bibit),
-            mapOf("nama" to "DxP Topaz 3", "umur" to "7 bulan", "keterangan" to "Varietas DxP terdaftar", "gambar" to R.drawable.bibit),
-            mapOf("nama" to "Dura", "umur" to "7 bulan", "keterangan" to "Varietas Dura", "gambar" to R.drawable.bibit)
-        )
+        varietasAdapter = VarietasAdapter()
+        binding.rvVarietas.apply {
+            layoutManager = LinearLayoutManager(this@VarietasActivity)
+            adapter = varietasAdapter
+        }
 
-        val adapter = SimpleAdapter(
-            this,
-            data,
-            R.layout.item_varietas,
-            arrayOf("gambar", "umur", "nama", "keterangan"),
-            intArrayOf(
-                R.id.imgVarietas,
-                R.id.tvUmurVarietas,
-                R.id.tvNamaVarietas,
-                R.id.tvKeteranganVarietas
-            )
-        )
-        binding.gvVarietas.adapter = adapter
+        loadVarietas()
+    }
 
-        binding.gvVarietas.setOnItemClickListener { _, _, position, _ ->
-            Toast.makeText(this, data[position]["nama"].toString(), Toast.LENGTH_SHORT).show()
+    private fun loadVarietas() {
+        binding.progressVarietas.visibility = View.VISIBLE
+        lifecycleScope.launch {
+            try {
+                // Sesuaikan "apiService" jika nama properti di SupabaseClient berbeda (misal: api / instance)
+                val listVarietas = SupabaseClient.apiService.getVarietas()
+                varietasAdapter.submitList(listVarietas)
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@VarietasActivity,
+                    "Gagal memuat varietas: ${e.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } finally {
+                binding.progressVarietas.visibility = View.GONE
+            }
         }
     }
 }

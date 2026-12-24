@@ -1,14 +1,23 @@
 package com.example.mst_kokokrunch
 
+import androidx.lifecycle.lifecycleScope
+import com.example.mst_kokokrunch.data.api.SupabaseClient
+import com.example.mst_kokokrunch.data.model.ProductCache
+import com.example.mst_kokokrunch.data.model.ProductModel
+import com.example.mst_kokokrunch.data.model.formatRupiah
+import kotlinx.coroutines.launch
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
@@ -17,12 +26,14 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import com.example.mst_kokokrunch.databinding.ActivityScanQrBinding
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+
 
 class ScanQrActivity : AppCompatActivity() {
 
@@ -56,11 +67,10 @@ class ScanQrActivity : AppCompatActivity() {
 
         binding.btnBackScan.setOnClickListener { finish() }
 
+        // Diubah: sekarang tombol memakai hasil scan untuk cek produk & buka Bottom Sheet
         binding.btnUseResult.setOnClickListener {
             lastScannedValue?.let { value ->
-                val resultIntent = Intent().putExtra(EXTRA_QR_RESULT, value)
-                setResult(RESULT_OK, resultIntent)
-                finish()
+                handleScanResult(value)
             }
         }
 
@@ -135,6 +145,73 @@ class ScanQrActivity : AppCompatActivity() {
         }, ContextCompat.getMainExecutor(this))
     }
 
+    private fun handleScanResult(qrText: String) {
+        binding.btnUseResult.isEnabled = false
+        binding.tvScanResult.text = "Mengecek produk: $qrText..."
+
+        lifecycleScope.launch {
+            val allProducts = try {
+                val fetched = SupabaseClient.apiService.getProducts()
+                ProductCache.items = fetched
+                fetched
+            } catch (_: Exception) {
+                ProductCache.items
+            }
+
+            val clean = qrText.trim()
+            val product = allProducts.firstOrNull {
+                it.code.equals(clean, ignoreCase = true) ||
+                        it.name.equals(clean, ignoreCase = true)
+            }
+
+            if (isFinishing || isDestroyed) return@launch
+            binding.btnUseResult.isEnabled = true
+
+            if (product != null) {
+                binding.tvScanResult.text = "Ditemukan: ${product.name}"
+                showProductBottomSheet(product)
+            } else {
+                binding.tvScanResult.text = "Kode tidak ditemukan: $qrText"
+                AlertDialog.Builder(this@ScanQrActivity)
+                    .setTitle("Hasil Scan QR")
+                    .setMessage("Kode tidak ditemukan di katalog:\n$qrText")
+                    .setPositiveButton("Tutup") { _, _ ->
+                        lastScannedValue = null
+                    }
+                    .show()
+            }
+        }
+    }
+
+    private fun showProductBottomSheet(product: ProductModel) {
+        val dialog = BottomSheetDialog(this)
+        val sheetView = layoutInflater.inflate(R.layout.bottom_sheet_scan_product, null)
+
+        sheetView.findViewById<TextView>(R.id.tvBsTitle).text = product.name
+        sheetView.findViewById<TextView>(R.id.tvBsCode).text =
+            "Kode: ${product.code} • ${product.category}"
+        sheetView.findViewById<TextView>(R.id.tvBsPriceStock).text =
+            "${formatRupiah(product.price)}   |   Stok: ${product.stock}"
+        sheetView.findViewById<TextView>(R.id.tvBsDesc).text = product.description
+
+        sheetView.findViewById<Button>(R.id.btnBsDetail).setOnClickListener {
+            dialog.dismiss()
+            val intent = Intent(this, BaseActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("open_detail_code", product.code)
+            }
+            startActivity(intent)
+            finish()
+        }
+
+        dialog.setOnDismissListener {
+            lastScannedValue = null
+        }
+
+        dialog.setContentView(sheetView)
+        dialog.show()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         cameraExecutor.shutdown()
@@ -142,6 +219,7 @@ class ScanQrActivity : AppCompatActivity() {
     }
 
     companion object {
+        // Tetap dipertahankan agar referensi lama (jika masih ada) tidak error
         const val EXTRA_QR_RESULT = "EXTRA_QR_RESULT"
     }
 }

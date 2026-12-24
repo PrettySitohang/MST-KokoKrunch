@@ -14,76 +14,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="#224A22"
-            app:contentInsetStart="0dp"
-            app:contentInsetEnd="0dp">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:paddingHorizontal="12dp">
-
-                <ImageButton
-                    android:id="@+id/btnBack"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Kembali"
-                    android:src="@drawable/ic_back"
-                    app:tint="#D4AF37"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <LinearLayout
-                    android:id="@+id/layoutTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/btnMenu"
-                    app:layout_constraintStart_toEndOf="@id/btnBack"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <ImageView
-                        android:id="@+id/imgLogo"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="8dp"
-                        android:contentDescription="Logo Berkah Palma"
-                        android:src="@drawable/logobpn" />
-
-                    <TextView
-                        android:id="@+id/tvAppTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="BERKAH PALMA"
-                        android:textColor="@android:color/white"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/btnMenu"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Menu Sidebar"
-                    android:src="@drawable/ic_menu"
-                    app:tint="#D4AF37"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-        </androidx.appcompat.widget.Toolbar>
-
     </com.google.android.material.appbar.AppBarLayout>
 
     <!-- KONTEN DETAIL PRODUK (DAPAT DI-SCROLL) -->
@@ -167,7 +97,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Rp 35.000"
+                    android:text="Rp35.000"
                     android:textColor="#333333"
                     android:fontFamily="@font/tenorsans_egular"
                     android:textSize="16sp"
@@ -216,12 +146,11 @@
 
                 <ImageButton
                     android:id="@+id/btnFavorite"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Favorit"
-                    android:src="@android:drawable/btn_star_big_off"
-                    app:tint="#FFFFFF" />
+                    android:src="@android:drawable/btn_star_big_off" />
 
             </LinearLayout>
 
@@ -237,7 +166,7 @@
                     android:id="@+id/tvHeaderDeskripsi"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="D E S S K R I P S I"
+                    android:text="D E S K R I P S I"
                     android:fontFamily="@font/tenorsans_egular"
                     android:textColor="#333333"
                     android:textSize="13sp"
@@ -307,23 +236,34 @@
                     android:id="@+id/btnCapturePhoto"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_marginTop="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:text="Ambil Foto Kondisi Bibit"
+                    android:textAllCaps="false"
                     android:textColor="#224B24"
-                    app:strokeColor="#224B24" />
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="8dp"
+                    app:strokeColor="#224B24"
+                    app:strokeWidth="1dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSubmitReview"
+                    style="@style/Widget.MaterialComponents.Button"
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="10dp"
-                    android:backgroundTint="#224A22"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:text="Kirim Ulasan"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:backgroundTint="#224A22"
+                    app:cornerRadius="8dp" />
 
                 <!-- Daftar Ulasan (Read, Update, Delete) -->
                 <androidx.recyclerview.widget.RecyclerView
@@ -338,7 +278,5 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.core.widget.NestedScrollView>
-
-
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

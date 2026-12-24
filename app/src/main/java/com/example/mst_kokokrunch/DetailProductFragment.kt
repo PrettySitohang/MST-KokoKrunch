@@ -6,6 +6,8 @@ import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +26,7 @@ import com.example.mst_kokokrunch.data.api.SupabaseClient
 import com.example.mst_kokokrunch.data.model.CartModel
 import com.example.mst_kokokrunch.data.model.ReviewModel
 import com.example.mst_kokokrunch.databinding.FragmentDetailProductBinding
+import com.example.mst_kokokrunch.utils.LocalPrefsHelper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -73,13 +76,40 @@ class DetailProductFragment : Fragment() {
 
     companion object {
         private const val ARG_PRODUCT_ID = "PRODUCT_ID"
+        private const val ARG_PRODUCT_NAME = "PRODUCT_NAME"
+        private const val ARG_PRODUCT_PRICE = "PRODUCT_PRICE"
+        private const val ARG_PRODUCT_AGE = "PRODUCT_AGE"
+        private const val ARG_PRODUCT_IMAGE_RES = "PRODUCT_IMAGE_RES"
+        private const val ARG_PRODUCT_DESCRIPTION = "PRODUCT_DESCRIPTION"
 
+        // Overload lama tetap dipertahankan agar tidak merusak halaman lain
         fun newInstance(productId: String): DetailProductFragment {
-            val fragment = DetailProductFragment()
-            val args = Bundle()
-            args.putString(ARG_PRODUCT_ID, productId)
-            fragment.arguments = args
-            return fragment
+            return DetailProductFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_PRODUCT_ID, productId)
+                }
+            }
+        }
+
+        // Overload baru untuk menerima data lengkap dari CatalogFragment (Supabase)
+        fun newInstance(
+            productId: String,
+            name: String,
+            price: Double,
+            ageLabel: String,
+            imageRes: Int = R.drawable.bibit,
+            description: String = ""
+        ): DetailProductFragment {
+            return DetailProductFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_PRODUCT_ID, productId)
+                    putString(ARG_PRODUCT_NAME, name)
+                    putDouble(ARG_PRODUCT_PRICE, price)
+                    putString(ARG_PRODUCT_AGE, ageLabel)
+                    putInt(ARG_PRODUCT_IMAGE_RES, imageRes)
+                    putString(ARG_PRODUCT_DESCRIPTION, description)
+                }
+            }
         }
     }
 
@@ -94,24 +124,54 @@ class DetailProductFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Tombol Kembali
-        binding.btnBack.setOnClickListener {
-            parentFragmentManager.popBackStack()
-        }
+        // Ambil data produk dari arguments (mendukung key dari CatalogFragment dan dari BaseActivity/Wishlist)
+        val args = arguments
+        val argName = args?.getString(ARG_PRODUCT_NAME)?.takeIf { it.isNotBlank() }
+            ?: args?.getString("name")
+        val formatRupiah = java.text.NumberFormat.getCurrencyInstance(
+            java.util.Locale.forLanguageTag("id-ID")
+        )
 
-        // Ambil data produk dari arguments (jika dikirim dari Catalog/Home)
-        val productId = arguments?.getString(ARG_PRODUCT_ID)
-        val selectedProduct = productId?.let { ProductData.findById(it) }
+        if (args != null && !argName.isNullOrBlank()) {
+            val productPrice = if (args.containsKey(ARG_PRODUCT_PRICE)) {
+                args.getDouble(ARG_PRODUCT_PRICE, 0.0)
+            } else {
+                args.getDouble("price", 0.0)
+            }
+            val productAge = args.getString(ARG_PRODUCT_AGE).orEmpty()
+            val productImageRes = resolveProductImageRes(args)
+            val productDesc = args.getString(ARG_PRODUCT_DESCRIPTION)?.takeIf { it.isNotBlank() }
+                ?: args.getString("description").orEmpty()
 
-        if (selectedProduct != null) {
-            val formatRupiah = java.text.NumberFormat.getCurrencyInstance(java.util.Locale("in", "ID"))
+            binding.tvProductName.text = argName
+            binding.tvProductPrice.text = formatRupiah.format(productPrice)
+            binding.tvProductTag.text = when {
+                productAge.isNotBlank() -> productAge
+                args.containsKey("stock") -> "Stok: ${args.getInt("stock")}"
+                else -> ""
+            }
+            binding.tvContentDeskripsi.text = when {
+                productDesc.isNotBlank() -> productDesc
+                productAge.equals("Kecambah", ignoreCase = true) ->
+                    "Benih kecambah kelapa sawit unggul varietas $argName siap semai."
+                productAge.isNotBlank() ->
+                    "Bibit kelapa sawit unggul varietas $argName siap tanam (umur $productAge)."
+                else ->
+                    "Bibit kelapa sawit unggul varietas $argName siap tanam."
+            }
+            binding.imgDetailProduct.setImageResource(productImageRes)
+        } else {
+            val productId = args?.getString(ARG_PRODUCT_ID)
+            val selectedProduct = productId?.let { ProductData.findById(it) }
 
-            binding.tvProductName.text = selectedProduct.name
-            binding.tvProductPrice.text = formatRupiah.format(selectedProduct.price)
-            binding.tvProductTag.text = selectedProduct.age
-            binding.tvContentDeskripsi.text =
-                "Bibit kelapa sawit unggul varietas ${selectedProduct.name} siap tanam (umur ${selectedProduct.age})."
-            binding.imgDetailProduct.setImageResource(selectedProduct.imageRes)
+            if (selectedProduct != null) {
+                binding.tvProductName.text = selectedProduct.name
+                binding.tvProductPrice.text = formatRupiah.format(selectedProduct.price)
+                binding.tvProductTag.text = selectedProduct.age
+                binding.tvContentDeskripsi.text =
+                    "Bibit kelapa sawit unggul varietas ${selectedProduct.name} siap tanam (umur ${selectedProduct.age})."
+                binding.imgDetailProduct.setImageResource(selectedProduct.imageRes)
+            }
         }
 
         // 1. Setup RecyclerView Ulasan (CRUD ke-2)
@@ -126,6 +186,38 @@ class DetailProductFragment : Fragment() {
         // 2. Listener Add to Basket (Tabel cart)
         binding.barAddToBasket.setOnClickListener {
             addItemToSupabaseCart()
+        }
+
+        // 2b. Listener Favorit / Wishlist (LocalPrefsHelper)
+        val prefs = LocalPrefsHelper(requireContext())
+        val wishlistKey = binding.tvProductName.text.toString().trim()
+        val altCode = arguments?.getString("product_code")?.takeIf { it.isNotBlank() }
+            ?: arguments?.getString(ARG_PRODUCT_ID)?.takeIf { it.isNotBlank() }
+
+        fun isWishlisted(): Boolean {
+            val saved = prefs.getWishlistCodes()
+            return saved.contains(wishlistKey) || (!altCode.isNullOrBlank() && saved.contains(altCode))
+        }
+
+        updateFavoriteIcon(isWishlisted())
+
+        binding.btnFavorite.setOnClickListener {
+            if (wishlistKey.isBlank()) return@setOnClickListener
+            val saved = prefs.getWishlistCodes()
+            val targetKey = if (!altCode.isNullOrBlank() && saved.contains(altCode)) {
+                altCode
+            } else {
+                wishlistKey
+            }
+            // Pastikan fungsi toggleWishlist tersedia di LocalPrefsHelper.kt
+            prefs.toggleWishlist(targetKey)
+            val nowFav = isWishlisted()
+            updateFavoriteIcon(nowFav)
+            Toast.makeText(
+                requireContext(),
+                if (nowFav) "$wishlistKey ditambahkan ke Wishlist" else "$wishlistKey dihapus dari Wishlist",
+                Toast.LENGTH_SHORT
+            ).show()
         }
 
         // 3. Listener Ambil Foto Kamera (Camera Capture)
@@ -150,6 +242,50 @@ class DetailProductFragment : Fragment() {
 
         // Muat daftar ulasan dari Supabase saat halaman dibuka
         loadReviewsFromSupabase()
+    }
+
+    private fun resolveProductInfo(): Triple<String, Double, Int> {
+        val args = arguments
+        val argName = args?.getString(ARG_PRODUCT_NAME)?.takeIf { it.isNotBlank() }
+            ?: args?.getString("name")
+
+        if (args != null && !argName.isNullOrBlank()) {
+            val price = if (args.containsKey(ARG_PRODUCT_PRICE)) {
+                args.getDouble(ARG_PRODUCT_PRICE, 35000.0)
+            } else {
+                args.getDouble("price", 35000.0)
+            }
+            return Triple(argName, price, resolveProductImageRes(args))
+        }
+
+        val productId = args?.getString(ARG_PRODUCT_ID)
+        val localProduct = productId?.let { ProductData.findById(it) }
+        val name = localProduct?.name ?: binding.tvProductName.text.toString()
+        val price = localProduct?.price ?: 35000.0
+        val imageRes = localProduct?.imageRes ?: R.drawable.bibit
+        return Triple(name, price, imageRes)
+    }
+
+    private fun resolveProductImageRes(args: Bundle): Int {
+        if (args.containsKey(ARG_PRODUCT_IMAGE_RES)) {
+            return args.getInt(ARG_PRODUCT_IMAGE_RES, R.drawable.bibit)
+        }
+        val imageName = args.getString("image_name").orEmpty()
+            .substringBeforeLast('.')
+            .lowercase()
+        if (imageName.isBlank()) return R.drawable.bibit
+        val resId = resources.getIdentifier(imageName, "drawable", requireContext().packageName)
+        return if (resId != 0) resId else R.drawable.bibit
+    }
+
+    private fun updateFavoriteIcon(isFav: Boolean) {
+        if (isFav) {
+            binding.btnFavorite.setImageResource(android.R.drawable.btn_star_big_on)
+            binding.btnFavorite.imageTintList = ColorStateList.valueOf(Color.parseColor("#FFD200"))
+        } else {
+            binding.btnFavorite.setImageResource(android.R.drawable.btn_star_big_off)
+            binding.btnFavorite.imageTintList = null
+        }
     }
 
     // ================= OPERASI KAMERA (CAPTURE FOTO) =================
@@ -201,12 +337,7 @@ class DetailProductFragment : Fragment() {
 
     // ================= OPERASI CART (TABEL CART) =================
     private fun addItemToSupabaseCart() {
-        val productId = arguments?.getString(ARG_PRODUCT_ID)
-        val selectedProduct = productId?.let { ProductData.findById(it) }
-
-        val productName = selectedProduct?.name ?: binding.tvProductName.text.toString()
-        val productPrice = selectedProduct?.price ?: 35000.0
-        val productImage = selectedProduct?.imageRes ?: R.drawable.bibit
+        val (productName, productPrice, productImage) = resolveProductInfo()
 
         lifecycleScope.launch {
             try {

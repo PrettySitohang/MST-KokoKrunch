@@ -1,10 +1,13 @@
 package com.example.mst_kokokrunch.data.api
 
 import com.example.mst_kokokrunch.data.model.CartModel
+import com.example.mst_kokokrunch.data.model.OrderModel
+import com.example.mst_kokokrunch.data.model.ProductModel
 import com.example.mst_kokokrunch.data.model.ReviewModel
 import com.example.mst_kokokrunch.data.model.UserModel
 import retrofit2.Response
 import retrofit2.http.*
+import com.example.mst_kokokrunch.data.model.VarietasModel
 
 interface SupabaseApiService {
 
@@ -60,4 +63,41 @@ interface SupabaseApiService {
     @Headers("Content-Profile: BPM_cococrunch")
     @DELETE("reviews")
     suspend fun deleteReview(@Query("id") idFilter: String): Response<Unit>
+
+    // ================= 4. TABEL PRODUCTS (KATALOG & STOK) =================
+    @Headers("Accept-Profile: BPM_cococrunch")
+    @GET("products?order=id.asc")
+    suspend fun getProducts(): List<ProductModel>
+
+    @Headers("Content-Profile: BPM_cococrunch")
+    @PATCH("products")
+    suspend fun updateProductStock(
+        @Query("id") idFilter: String,
+        @Body body: Map<String, Int>
+    ): Response<Unit>
+
+    // ================= 5. TABEL ORDERS (CHECKOUT & PESANAN) =================
+    @Headers("Accept-Profile: BPM_cococrunch")
+    @GET("orders?order=id.desc")
+    suspend fun getOrdersByStatus(
+        @Query("status") statusFilter: String
+    ): List<OrderModel>
+
+    @Headers("Content-Profile: BPM_cococrunch", "Prefer: return=representation")
+    @POST("orders")
+    suspend fun createOrder(@Body order: OrderModel): Response<List<OrderModel>>
+
+    @Headers("Content-Profile: BPM_cococrunch")
+    @PATCH("orders")
+    suspend fun updateOrderStatus(
+        @Query("id") idFilter: String,
+        @Body body: Map<String, String>
+    ): Response<Unit>
+
+    // ================== 6. TABEL VARIETAS ==================
+    @Headers("Accept-Profile: BPM_cococrunch")
+    @GET("varietas?select=id,nama_varietas,deskripsi&order=id.asc")
+    suspend fun getVarietas(): List<VarietasModel>
+
+
 }

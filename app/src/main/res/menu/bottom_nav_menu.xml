@@ -6,6 +6,16 @@
         android:title="Home" />
 
     <item
+        android:id="@+id/nav_favorit"
+        android:icon="@drawable/ic_nav_favorit"
+        android:title="Favorit" />
+
+    <item
+        android:id="@+id/nav_scan"
+        android:icon="@drawable/ic_nav_scan"
+        android:title="Scan" />
+
+    <item
         android:id="@+id/basket"
         android:icon="@drawable/ic_basket"
         android:title="Basket" />

@@ -29,10 +29,7 @@ class GuestActivity : AppCompatActivity() {
             insets
         }
 
-        // Tombol Kembali
-        binding.btnBack.setOnClickListener {
-            finish()
-        }
+
 
         // Event Klik Unduh Sertifikat
         binding.btnLihatSertifikat.setOnClickListener {

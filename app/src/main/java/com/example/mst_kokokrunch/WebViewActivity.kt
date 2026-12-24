@@ -33,7 +33,7 @@ class WebViewActivity : AppCompatActivity() {
 
         binding.webView.webViewClient = WebViewClient()
         binding.webView.settings.javaScriptEnabled = true
-        binding.webView.loadUrl("https://www.ikea.co.id/in")
+        binding.webView.loadUrl("https://iopri.co.id/product/detail/varietas-turunan-sp540")
     }
 
     @Deprecated("Deprecated in Java")
