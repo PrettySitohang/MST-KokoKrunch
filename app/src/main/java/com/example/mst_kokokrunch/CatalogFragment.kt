@@ -11,11 +11,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
-import com.example.mst_kokokrunch.data.api.SupabaseClient
+import androidx.lifecycle.ViewModelProvider
 import com.example.mst_kokokrunch.data.model.ProductModel
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 class CatalogFragment : Fragment() {
 
@@ -23,9 +20,21 @@ class CatalogFragment : Fragment() {
         ALL, RANGE_3_5, RANGE_6_9, OVER_9
     }
 
+    companion object {
+        private const val KEY_ACTIVE_FILTER = "active_filter"
+    }
+
+    private lateinit var catalogViewModel: CatalogViewModel
     private lateinit var adapter: ProductGridAdapter
     private var allProducts: List<ProductModel> = emptyList()
     private var activeFilter: AgeFilter = AgeFilter.ALL
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        savedInstanceState?.getString(KEY_ACTIVE_FILTER)?.let { saved ->
+            activeFilter = runCatching { AgeFilter.valueOf(saved) }.getOrDefault(AgeFilter.ALL)
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,6 +44,8 @@ class CatalogFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        catalogViewModel = ViewModelProvider(this)[CatalogViewModel::class.java]
 
         val gvProducts = view.findViewById<GridView>(R.id.gvProducts)
         val pbCatalog = view.findViewById<ProgressBar>(R.id.pbCatalog)
@@ -96,27 +107,35 @@ class CatalogFragment : Fragment() {
             startActivity(Intent(requireContext(), WebViewActivity::class.java))
         }
 
-        loadProducts(pbCatalog, tvError)
-    }
-
-    private fun loadProducts(pbCatalog: ProgressBar, tvError: TextView) {
-        pbCatalog.visibility = View.VISIBLE
-        tvError.visibility = View.GONE
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                // Sesuaikan nama fungsi jika di SupabaseApiService berbeda
-                allProducts = SupabaseClient.apiService.getProducts()
-                applyAgeFilter()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                tvError.visibility = View.VISIBLE
-                tvError.text = "Gagal memuat katalog: ${e.message}"
-            } finally {
-                pbCatalog.visibility = View.GONE
+        catalogViewModel.state.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is CatalogState.Loading -> {
+                    pbCatalog.visibility = View.VISIBLE
+                    tvError.visibility = View.GONE
+                }
+                is CatalogState.Success -> {
+                    pbCatalog.visibility = View.GONE
+                    tvError.visibility = View.GONE
+                    allProducts = state.products
+                    applyAgeFilter()
+                }
+                is CatalogState.Error -> {
+                    pbCatalog.visibility = View.GONE
+                    tvError.visibility = View.VISIBLE
+                    tvError.text = "Gagal memuat katalog: ${state.message}"
+                }
             }
         }
+
+        val currentState = catalogViewModel.state.value
+        if (currentState !is CatalogState.Success && currentState !is CatalogState.Loading) {
+            catalogViewModel.loadProducts()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_ACTIVE_FILTER, activeFilter.name)
     }
 
     private fun applyAgeFilter() {

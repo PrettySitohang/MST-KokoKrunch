@@ -11,10 +11,22 @@ import com.example.mst_kokokrunch.data.model.VarietasModel
 
 interface SupabaseApiService {
 
-    // ================= 1. TABEL USERS (REGISTER) =================
+    // ================= 1. TABEL USERS (REGISTER & LOGIN) =================
     @Headers("Accept-Profile: BPM_cococrunch")
     @GET("users")
     suspend fun getUsers(): List<UserModel>
+
+    @Headers("Accept-Profile: BPM_cococrunch")
+    @GET("users")
+    suspend fun getUsersByEmail(
+        @Query("email") emailFilter: String
+    ): List<UserModel>
+
+    @Headers("Accept-Profile: BPM_cococrunch")
+    @GET("users")
+    suspend fun getUsersByUsername(
+        @Query("username") usernameFilter: String
+    ): List<UserModel>
 
     @Headers("Content-Profile: BPM_cococrunch", "Prefer: return=representation")
     @POST("users")

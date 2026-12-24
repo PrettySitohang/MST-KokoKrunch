@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.mst_kokokrunch.data.api.SupabaseClient
 import com.example.mst_kokokrunch.databinding.ActivityAuthBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class AuthActivity : AppCompatActivity() {
@@ -57,18 +58,14 @@ class AuthActivity : AppCompatActivity() {
             binding.btnMasuk.isEnabled = false
             lifecycleScope.launch {
                 try {
-                    val users = SupabaseClient.apiService.getUsers()
-                    val matchedUser = users.find {
-                        (it.email.equals(usernameInput, ignoreCase = true) ||
-                                it.username.equals(usernameInput, ignoreCase = true)) &&
-                                it.password == passwordInput
+                    val byEmail = SupabaseClient.apiService.getUsersByEmail("eq.$usernameInput")
+                    val candidates = byEmail.ifEmpty {
+                        SupabaseClient.apiService.getUsersByUsername("eq.$usernameInput")
                     }
-
-                    val isRuleUsernameEqualsPassword = (usernameInput == passwordInput)
-
-                    if (matchedUser != null || isRuleUsernameEqualsPassword) {
-                        val finalEmail = matchedUser?.email ?: usernameInput
-                        val finalUsername = matchedUser?.username ?: usernameInput
+                    val matchedUser = candidates.find { it.password == passwordInput }
+                    if (matchedUser != null) {
+                        val finalEmail = matchedUser.email
+                        val finalUsername = matchedUser.username
 
                         val userDataPref = getSharedPreferences("user_data", Context.MODE_PRIVATE)
                         val previousEmail = userDataPref.getString("email", null)
@@ -102,6 +99,8 @@ class AuthActivity : AppCompatActivity() {
                     } else {
                         showErrorDialog("Login Gagal! Username/Email atau Password tidak ditemukan di database.")
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     showErrorDialog("Gagal terhubung ke Supabase: ${e.message}")
                 } finally {
